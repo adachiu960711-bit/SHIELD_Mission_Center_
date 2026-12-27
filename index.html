@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="S.H.I.E.L.D. Mission Center — 漫威宇宙互動任務中心">
+<title>S.H.I.E.L.D. Mission Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="scanlines"></div>
+<header class="topbar">
+  <a class="identity" href="#" data-page="home"><span class="shield-logo">S</span><span><b>S.H.I.E.L.D.</b><small>MISSION CENTER</small></span></a>
+  <button class="mobile-menu" id="mobileMenu" aria-label="開啟選單">☰</button>
+  <nav id="nav">
+    <button class="nav-item active" data-page="home">總部首頁</button>
+    <button class="nav-item" data-page="missions">任務中心</button>
+    <button class="nav-item" data-page="intel">人物情報</button>
+    <button class="nav-item" data-page="timeline">事件檔案</button>
+    <button class="nav-item" data-page="assistant">AI 情報官</button>
+  </nav>
+  <div class="agent-status"><i></i> AGENT ONLINE</div>
+</header>
+<main>
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-copy">
+      <div class="overline"><span class="live-dot"></span> STRATEGIC HOMELAND INTERVENTION</div>
+      <p class="classified">CLASSIFIED // LEVEL 07 ACCESS</p>
+      <h1>WELCOME TO<br><em>S.H.I.E.L.D.</em><br>MISSION CENTER<span>.</span></h1>
+      <p class="hero-desc">世界需要的不只是英雄，更需要準備好接受任務的你。探索漫威情報、完成挑戰，加入行動。</p>
+      <div class="hero-buttons"><button class="button primary" data-go="missions">查看任務 <b>↗</b></button><button class="button ghost" data-go="intel">瀏覽人物情報</button></div>
+      <div class="hero-meta"><span><b>01</b> IDENTIFY</span><span><b>02</b> INVESTIGATE</span><span><b>03</b> DEPLOY</span></div>
+    </div>
+    <div class="hero-visual">
+      <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+      <div class="target-ring"><div class="target-core">S<span>H</span></div></div>
+      <div class="hud-label label-top">S.H.I.E.L.D. // HQ</div><div class="hud-label label-left">GLOBAL<br>MONITORING</div><div class="hud-label label-right">SECURE<br>NETWORK</div>
+      <div class="coordinate">40° 43' 55.3" N<br>74° 00' 21.7" W</div>
+      <div class="visual-bottom"><span>TACTICAL DISPLAY</span><span>SYS.STATUS: NORMAL</span></div>
+    </div>
+  </div>
+  <div class="ticker"><span>⚠ INCOMING TRANSMISSION</span><p>NEW AGENTS REQUIRED — KNOWLEDGE IS YOUR GREATEST WEAPON — STAY ALERT —</p></div>
+  <div class="section-head"><div><small>MISSION CONTROL</small><h2>選擇你的行動 <i>//</i></h2></div><span class="section-code">MC-001 / MAIN MENU</span></div>
+  <div class="dashboard-grid">
+    <button class="dash-card card-red" data-go="missions"><span class="card-index">01 / TRAINING</span><div class="dash-icon">◎</div><h3>任務中心</h3><p>接受漫威知識挑戰，測試你的情報判讀能力。</p><b>ENTER MISSION <span>↗</span></b></button>
+    <button class="dash-card card-blue" data-go="intel"><span class="card-index">02 / DATABASE</span><div class="dash-icon">⌕</div><h3>人物情報</h3><p>查閱英雄、反英雄與重要人物的背景資料。</p><b>ACCESS DATABASE <span>↗</span></b></button>
+    <button class="dash-card card-gold" data-go="timeline"><span class="card-index">03 / ARCHIVE</span><div class="dash-icon">◷</div><h3>事件檔案</h3><p>依照電影上映順序，逐部解鎖漫威電影宇宙檔案。</p><b>OPEN ARCHIVE <span>↗</span></b></button>
+    <button class="dash-card card-dark" data-go="assistant"><span class="card-index">04 / INTELLIGENCE</span><div class="dash-icon">AI</div><h3>AI 情報官</h3><p>向 AI 助理詢問角色、電影與漫威世界觀。</p><b>CONTACT AI <span>↗</span></b></button>
+  </div>
+  <div class="briefing"><div class="briefing-mark">!</div><div><small>DIRECTOR'S BRIEFING</small><p>任務提醒：本網站為漫威主題互動學習專案，部分情報資料為示範內容，後續將持續擴充。</p></div><span>UPDATE // 2026</span></div>
+</section>
+
+<section class="page" id="page-missions">
+  <div class="page-title"><small>TRAINING & OPERATIONS / 01</small><h1>MISSION <em>CONTROL</em></h1><p>選擇訓練項目，證明你已準備好加入行動。</p></div>
+  <div class="mission-layout">
+    <aside class="mission-aside"><div class="aside-symbol">S</div><small>AGENT TRAINING</small><h2>KNOWLEDGE<br>IS POWER.</h2><p>完成題目取得積分。每次任務結束都會顯示答題結果與解說。</p><div class="level"><span>YOUR CLEARANCE</span><b>ROOKIE</b></div></aside>
+    <div class="quiz-box">
+      <div class="quiz-header"><span>MISSION / QUIZ-01　 SCORE: <b id="liveScore">00</b></span><span id="quizCount">QUESTION 01 / 10</span></div><div class="meter"><div id="quizMeter"></div></div>
+      <div id="quizArea"><small class="eyebrow">INTELLIGENCE TEST</small><h2 id="quizQuestion">漫威電影宇宙中，第一部上映的電影是哪一部？</h2><div id="quizAnswers" class="answers"></div><div id="quizExplain" class="explain" aria-live="polite"></div><button class="button primary next" id="quizNext" disabled>下一題　→</button></div>
+      <div id="quizDone" class="result hidden"></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-intel">
+  <div class="page-title"><small>PERSONNEL DATABASE / 02</small><h1>CHARACTER <em>INTEL</em></h1><p>存取人物檔案，了解漫威宇宙中的重要角色。</p></div>
+  <div class="filters" id="filters"><button class="filter active" data-filter="全部">ALL</button><button class="filter" data-filter="英雄">HEROES</button><button class="filter" data-filter="反英雄">ANTI-HEROES</button><button class="filter" data-filter="反派">VILLAINS</button><input id="searchCharacter" placeholder="SEARCH PERSONNEL..."></div>
+  <div id="peopleGrid" class="people-grid"></div>
+  <p class="footnote">資料庫為初始示範資料，正式版本可補充角色能力、首次登場作品、人物關係與引用來源。</p>
+</section>
+
+<section class="page" id="page-timeline">
+  <div class="page-title"><small>CHRONOLOGICAL ARCHIVE / 03</small><h1>EVENT <em>ARCHIVE</em></h1><p>依照電影上映順序排列，從《鋼鐵人》開始認識 MCU。此處以電影為主，不混入影集的故事內時間線。</p></div>
+  <div class="archive-note"><b>VIEWING ORDER: RELEASE</b><span>依院線上映順序排列；電影簡介採無重大劇情劇透版本。影集與短片暫不納入本清單。</span></div>
+  <div class="archive-controls"><input id="movieSearch" type="search" placeholder="搜尋電影名稱..." aria-label="搜尋電影名稱"><select id="phaseFilter" aria-label="依階段篩選"><option value="全部">全部階段</option><option value="第一階段">第一階段</option><option value="第二階段">第二階段</option><option value="第三階段">第三階段</option><option value="第四階段">第四階段</option><option value="第五階段">第五階段</option><option value="第六階段">第六階段</option></select></div>
+  <p class="archive-count" id="archiveCount" aria-live="polite"></p>
+  <div id="eventList" class="event-list"></div>
+</section>
+
+<section class="page" id="page-assistant">
+  <div class="page-title"><small>INTELLIGENCE DIVISION / 04</small><h1>AI <em>INTELLIGENCE</em></h1><p>向情報官提出問題，探索漫威角色、電影與世界觀。</p></div>
+  <div class="assistant-layout">
+    <aside class="assistant-side"><div class="ai-orb">AI</div><small>ARTIFICIAL INTELLIGENCE</small><h2>YOUR<br>INTELLIGENCE<br>OFFICER.</h2><p>漫威知識問答系統</p><div class="backend-state"><i></i><span id="backendLabel">前端展示模式</span></div></aside>
+    <div class="chat-window"><div class="chat-top"><div><b>SECURE CHANNEL // AI-01</b><small>SHIELD KNOWLEDGE ASSISTANT</small></div><span>● STANDBY</span></div>
+      <div id="chatMessages" class="messages"><div class="bubble bot"><small>AI INTELLIGENCE</small><p>情報頻道已開啟。你可以詢問漫威角色、電影或人物關係。正式串接 RAG + LLM 後，系統將依據知識資料提供回答。</p></div></div>
+      <div class="prompt-chips"><button>洛基的背景是什麼？</button><button>介紹美國隊長</button><button>復仇者聯盟如何組成？</button></div>
+      <form id="chatForm" class="chat-input"><input id="chatInput" placeholder="輸入情報查詢內容..." autocomplete="off"><button>傳送 ↗</button></form>
+      <p class="disclaimer">AI 連線功能尚待設定安全後端；未連線時不會以固定文字假裝成 AI 回答。</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="footer-brand"><span class="shield-logo">S</span><b>S.H.I.E.L.D. MISSION CENTER</b></div><span>UNOFFICIAL FAN-MADE EDUCATIONAL PROJECT</span><span>© 2026 / MISSION CONTROL</span></footer>
+<script src="script.js"></script>
+</body></html>
