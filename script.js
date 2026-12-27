@@ -156,17 +156,111 @@ $('#movieSearch').addEventListener('input',renderArchive);
 $('#phaseFilter').addEventListener('change',renderArchive);
 renderArchive();
 
-/* AI FRONT-END STATUS - no fabricated answers */
-function addMessage(text,type){
- const div=document.createElement('div');div.className=`bubble ${type}`;
- const small=document.createElement('small');small.textContent=type==='user'?'AGENT MESSAGE':'SYSTEM NOTICE';
- const p=document.createElement('p');p.textContent=text;div.append(small,p);
- $('#chatMessages').append(div);$('#chatMessages').scrollTop=$('#chatMessages').scrollHeight;
+
+/* AI CHAT - GROQ + VERCEL BACKEND */
+
+let conversationHistory = [];
+let isSending = false;
+
+function addMessage(text, type) {
+  const div = document.createElement('div');
+  div.className = `bubble ${type}`;
+
+  const small = document.createElement('small');
+  small.textContent = type === 'user'
+    ? 'AGENT MESSAGE'
+    : 'S.H.I.E.L.D. AI';
+
+  const p = document.createElement('p');
+  p.textContent = text;
+
+  div.append(small, p);
+  $('#chatMessages').append(div);
+  $('#chatMessages').scrollTop = $('#chatMessages').scrollHeight;
+
+  return div;
 }
-function sendChat(text){
- if(!text.trim())return;
- addMessage(text,'user');
- addMessage('目前 AI 後端尚未連接，因此我還不能真正回答這個問題。這個聊天室介面已完成，後續需設定安全的伺服器端 API 與漫威知識資料庫，才能啟用 AI 問答。','bot');
+
+async function sendChat(text) {
+  if (!text.trim() || isSending) return;
+
+  isSending = true;
+
+  addMessage(text, 'user');
+
+  conversationHistory.push({
+    role: 'user',
+    content: text
+  });
+
+  const loading = addMessage('正在連線至 S.H.I.E.L.D. AI...', 'bot');
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'AI 服務連線失敗');
+    }
+
+    if (!data.reply) {
+      throw new Error('AI 沒有傳回回答');
+    }
+
+    loading.remove();
+
+    addMessage(data.reply, 'bot');
+
+    conversationHistory.push({
+      role: 'assistant',
+      content: data.reply
+    });
+
+    // 保留最近的對話，避免請求內容過長
+    if (conversationHistory.length > 20) {
+      conversationHistory = conversationHistory.slice(-20);
+    }
+
+  } catch (error) {
+    loading.remove();
+    addMessage(
+      `連線失敗：${error.message}。請稍後再試。`,
+      'bot'
+    );
+
+    // 移除失敗的使用者訊息，避免錯誤影響後續對話
+    conversationHistory.pop();
+
+    console.error('S.H.I.E.L.D. AI Error:', error);
+
+  } finally {
+    isSending = false;
+  }
 }
-$('#chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat($('#chatInput').value);$('#chatInput').value=''});
-$$('.prompt-chips button').forEach(b=>b.addEventListener('click',()=>sendChat(b.textContent)));
+
+$('#chatForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const input = $('#chatInput');
+  const text = input.value.trim();
+
+  if (!text || isSending) return;
+
+  input.value = '';
+  sendChat(text);
+});
+
+$$('.prompt-chips button').forEach(button => {
+  button.addEventListener('click', () => {
+    sendChat(button.textContent.trim());
+  });
+});
