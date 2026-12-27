@@ -48,9 +48,7 @@ function openPersonnel(p){
  modal.querySelector('.modal-content').innerHTML=`<small class="eyebrow">${p.en} // PERSONNEL FILE</small><div class="modal-initial">${p.initial}</div><h2>${p.name}</h2><p class="modal-alias">${p.alias}</p><p>${p.bio}</p><dl><dt>首次登場</dt><dd>${p.first}</dd><dt>所屬／關聯</dt><dd>${p.team}</dd><dt>能力與專長</dt><dd>${p.skills}</dd><dt>分類</dt><dd>${p.type}</dd></dl><p class="modal-note">資料以漫威電影宇宙及相關影視作品為主要整理方向；不同作品版本可能有所差異。</p>`;
  modal.classList.add('open');
 }
-renderPeople();
-
-/* TRAINING QUIZ: 10 random questions per round */
+renderPeople();/* TRAINING QUIZ: 10 random questions per round */
 const questionBank=[
  {q:'漫威電影宇宙中，第一部上映的電影是哪一部？',a:['《鋼鐵人》','《雷神索爾》','《美國隊長》','《復仇者聯盟》'],c:0,e:'《鋼鐵人》（2008）是漫威電影宇宙的首部電影。'},
  {q:'美國隊長最具代表性的裝備是什麼？',a:['雷神之鎚','振金盾牌','弓箭','魔法權杖'],c:1,e:'美國隊長的盾牌是他的代表性裝備。'},
@@ -69,37 +67,84 @@ const questionBank=[
  {q:'鷹眼最具代表性的技能是？',a:['弓箭射擊','魔法傳送','雷電操控','心靈感應'],c:0,e:'克林特・巴頓以精準弓箭射擊聞名。'},
  {q:'薩諾斯在《無限之戰》中的目標與哪件物品有關？',a:['無限寶石','時間控制器','振金盾牌','方舟反應爐'],c:0,e:'薩諾斯追尋無限寶石，以完成他的計畫。'}
 ];
+
 const ROUND_SIZE=10;
 let round=[],qi=0,score=0,answered=false,answerLog=[];
+
 function shuffle(arr){return [...arr].sort(()=>Math.random()-.5)}
+
 function loadQuestion(){
- const q=round[qi];answered=false;
+ const q=round[qi];
+ answered=false;
  $('#quizCount').textContent=`QUESTION ${String(qi+1).padStart(2,'0')} / ${ROUND_SIZE}`;
  $('#quizMeter').style.width=`${(qi+1)/ROUND_SIZE*100}%`;
- $('#quizQuestion').textContent=q.q;$('#quizExplain').textContent='';
- $('#quizNext').disabled=true;$('#quizNext').textContent=qi===ROUND_SIZE-1?'查看任務結果 →':'下一題 →';
+ $('#quizQuestion').textContent=q.q;
+ $('#quizExplain').textContent='';
+ $('#quizNext').disabled=true;
+ $('#quizNext').textContent=qi===ROUND_SIZE-1?'查看任務結果 →':'下一題 →';
  $('#quizAnswers').innerHTML=q.a.map((a,i)=>`<button class="answer" data-answer="${i}"><b>${String.fromCharCode(65+i)}.</b> ${a}</button>`).join('');
 }
+
 function startQuiz(){
- round=shuffle(questionBank).slice(0,ROUND_SIZE);qi=0;score=0;answerLog=[];
- $('#liveScore').textContent='00';$('#quizArea').classList.remove('hidden');$('#quizDone').classList.add('hidden');loadQuestion();
+ round=shuffle(questionBank).slice(0,ROUND_SIZE);
+ qi=0;
+ score=0;
+ answerLog=[];
+ $('#liveScore').textContent='00';
+ $('#quizArea').classList.remove('hidden');
+ $('#quizDone').classList.add('hidden');
+ loadQuestion();
 }
+
 $('#quizAnswers').addEventListener('click',e=>{
- const b=e.target.closest('[data-answer]');if(!b||answered)return;
- answered=true;const chosen=Number(b.dataset.answer),q=round[qi],correct=chosen===q.c;
- if(correct)score+=10;answerLog.push({q:q.q,correct});
- $$('.answer').forEach((x,i)=>{x.disabled=true;if(i===q.c)x.classList.add('correct');if(i===chosen&&!correct)x.classList.add('wrong')});
+ const b=e.target.closest('[data-answer]');
+ if(!b||answered)return;
+
+ answered=true;
+ const chosen=Number(b.dataset.answer);
+ const q=round[qi];
+ const correct=chosen===q.c;
+
+ if(correct)score+=10;
+ answerLog.push({q:q.q,correct});
+
+ $$('.answer').forEach((x,i)=>{
+   x.disabled=true;
+   if(i===q.c)x.classList.add('correct');
+   if(i===chosen&&!correct)x.classList.add('wrong');
+ });
+
  $('#liveScore').textContent=String(score).padStart(2,'0');
  $('#quizExplain').textContent=(correct?'✓ 答對了！':'✕ 答錯了。')+q.e;
  $('#quizNext').disabled=false;
 });
+
 $('#quizNext').addEventListener('click',()=>{
- if(qi<ROUND_SIZE-1){qi++;loadQuestion();return;}
- $('#quizArea').classList.add('hidden');$('#quizDone').classList.remove('hidden');
+ if(qi<ROUND_SIZE-1){
+   qi++;
+   loadQuestion();
+   return;
+ }
+
+ $('#quizArea').classList.add('hidden');
+ $('#quizDone').classList.remove('hidden');
+
  const correct=answerLog.filter(x=>x.correct).length;
- $('#quizDone').innerHTML=`<small class="eyebrow">MISSION COMPLETE</small><h2>訓練任務完成</h2><strong>${score} / 100</strong><p>本次答對 ${correct} 題，共 ${ROUND_SIZE} 題。</p><p>${score>=80?'優秀！你已具備良好的漫威情報基礎。':score>=50?'不錯！再累積一些漫威知識就能更進一步。':'訓練才剛開始，回到資料庫再探索看看！'}</p><div class="result-review">${answerLog.map((x,i)=>`<p><b>${String(i+1).padStart(2,'0')}</b> ${x.correct?'✓':'✕'} ${x.q}</p>`).join('')}</div><button class="button primary" id="retryQuiz">重新挑戰 ↻</button>`;
+
+ $('#quizDone').innerHTML=`
+ <small class="eyebrow">MISSION COMPLETE</small>
+ <h2>訓練任務完成</h2>
+ <strong>${score} / 100</strong>
+ <p>本次答對 ${correct} 題，共 ${ROUND_SIZE} 題。</p>
+ <p>${score>=80?'優秀！你已具備良好的漫威情報基礎。':score>=50?'不錯！再累積一些漫威知識就能更進一步。':'訓練才剛開始，回到資料庫再探索看看！'}</p>
+ <div class="result-review">
+ ${answerLog.map((x,i)=>`<p><b>${String(i+1).padStart(2,'0')}</b> ${x.correct?'✓':'✕'} ${x.q}</p>`).join('')}
+ </div>
+ <button class="button primary" id="retryQuiz">重新挑戰 ↻</button>`;
+
  $('#retryQuiz').onclick=startQuiz;
 });
+
 startQuiz();
 
 /* MCU MOVIE ARCHIVE — theatrical release order (films only) */
@@ -144,22 +189,37 @@ const movies=[
  ['2026','《蜘蛛人：重生日》','SPIDER-MAN: BRAND NEW DAY','第六階段','彼得・帕克展開人生新篇章，繼續面對身為蜘蛛人的責任。'],
  ['2026','《復仇者聯盟：末日之戰》','AVENGERS: DOOMSDAY','第六階段','復仇者與其他英雄勢力將面對牽動多方世界的新威脅。']
 ];
+
 const phaseOrder=['第一階段','第二階段','第三階段','第四階段','第五階段','第六階段'];
+
 function renderArchive(){
  const query=($('#movieSearch')?.value||'').trim().toLowerCase();
  const phase=$('#phaseFilter')?.value||'全部';
  const filtered=movies.filter(m=>(phase==='全部'||m[3]===phase)&&m.join(' ').toLowerCase().includes(query));
+
  $('#archiveCount').textContent=`顯示 ${filtered.length} / ${movies.length} 部電影｜上映順序`;
- $('#eventList').innerHTML=filtered.map((m,i)=>`<article class="event movie-record"><div class="event-year">${m[0]}</div><div class="event-dot"></div><div class="event-card"><div class="movie-meta"><small>RELEASE FILE // ${String(movies.indexOf(m)+1).padStart(2,'0')}</small><span>${m[3]}</span></div><h3>${m[1]}</h3><p class="movie-en">${m[2]}</p><p>${m[4]}</p></div></article>`).join('')||'<p class="footnote">找不到符合條件的電影，請試試其他關鍵字或階段。</p>';
+ $('#eventList').innerHTML=filtered.map((m,i)=>`
+ <article class="event movie-record">
+ <div class="event-year">${m[0]}</div>
+ <div class="event-dot"></div>
+ <div class="event-card">
+ <div class="movie-meta"><small>RELEASE FILE // ${String(movies.indexOf(m)+1).padStart(2,'0')}</small><span>${m[3]}</span></div>
+ <h3>${m[1]}</h3>
+ <p class="movie-en">${m[2]}</p>
+ <p>${m[4]}</p>
+ </div>
+ </article>`).join('')||'<p class="footnote">找不到符合條件的電影，請試試其他關鍵字或階段。</p>';
 }
+
 $('#movieSearch').addEventListener('input',renderArchive);
 $('#phaseFilter').addEventListener('change',renderArchive);
-renderArchive();
+renderArchive();/* S.H.I.E.L.D. AI COMMUNICATION SYSTEM */
 
+const chatForm = $('#chatForm');
+const chatInput = $('#chatInput');
+const chatMessages = $('#chatMessages');
 
-/* AI CHAT - GROQ + VERCEL BACKEND */
-
-let conversationHistory = [];
+let chatHistory = [];
 let isSending = false;
 
 function addMessage(text, type) {
@@ -175,25 +235,42 @@ function addMessage(text, type) {
   p.textContent = text;
 
   div.append(small, p);
-  $('#chatMessages').append(div);
-  $('#chatMessages').scrollTop = $('#chatMessages').scrollHeight;
+  chatMessages.append(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
 
   return div;
 }
 
+function setChatLoading(loading) {
+  const sendButton = chatForm.querySelector('button[type="submit"]');
+
+  if (sendButton) {
+    sendButton.disabled = loading;
+    sendButton.textContent = loading ? '傳送中...' : '傳送訊息';
+  }
+
+  chatInput.disabled = loading;
+}
+
 async function sendChat(text) {
-  if (!text.trim() || isSending) return;
+  const message = text.trim();
+
+  if (!message || isSending) return;
 
   isSending = true;
+  addMessage(message, 'user');
 
-  addMessage(text, 'user');
-
-  conversationHistory.push({
+  chatHistory.push({
     role: 'user',
-    content: text
+    content: message
   });
 
-  const loading = addMessage('正在連線至 S.H.I.E.L.D. AI...', 'bot');
+  setChatLoading(true);
+
+  const loadingMessage = addMessage(
+    '正在連線至 S.H.I.E.L.D. 資料中心...',
+    'bot'
+  );
 
   try {
     const response = await fetch('/api/chat', {
@@ -202,65 +279,66 @@ async function sendChat(text) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        messages: conversationHistory
+        messages: chatHistory
       })
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || 'AI 服務連線失敗');
+      throw new Error(data.error || `伺服器錯誤 (${response.status})`);
     }
 
     if (!data.reply) {
-      throw new Error('AI 沒有傳回回答');
+      throw new Error('AI 沒有傳回有效回答');
     }
 
-    loading.remove();
-
-    addMessage(data.reply, 'bot');
-
-    conversationHistory.push({
+    chatHistory.push({
       role: 'assistant',
       content: data.reply
     });
 
-    // 保留最近的對話，避免請求內容過長
-    if (conversationHistory.length > 20) {
-      conversationHistory = conversationHistory.slice(-20);
-    }
+    loadingMessage.querySelector('small').textContent = 'S.H.I.E.L.D. AI';
+    loadingMessage.querySelector('p').textContent = data.reply;
 
   } catch (error) {
-    loading.remove();
-    addMessage(
-      `連線失敗：${error.message}。請稍後再試。`,
-      'bot'
-    );
+    console.error('AI Chat Error:', error);
 
-    // 移除失敗的使用者訊息，避免錯誤影響後續對話
-    conversationHistory.pop();
+    loadingMessage.querySelector('small').textContent = 'SYSTEM ERROR';
+    loadingMessage.querySelector('p').textContent =
+      `目前無法取得 AI 回覆：${error.message}。請稍後再試。`;
 
-    console.error('S.H.I.E.L.D. AI Error:', error);
-
+    chatHistory.pop();
   } finally {
     isSending = false;
+    setChatLoading(false);
+    chatInput.focus();
   }
 }
 
-$('#chatForm').addEventListener('submit', e => {
-  e.preventDefault();
+if (chatForm && chatInput && chatMessages) {
 
-  const input = $('#chatInput');
-  const text = input.value.trim();
+  chatForm.addEventListener('submit', event => {
+    event.preventDefault();
 
-  if (!text || isSending) return;
+    const message = chatInput.value.trim();
 
-  input.value = '';
-  sendChat(text);
-});
+    if (!message) return;
 
-$$('.prompt-chips button').forEach(button => {
-  button.addEventListener('click', () => {
-    sendChat(button.textContent.trim());
+    chatInput.value = '';
+    sendChat(message);
   });
-});
+
+  $$('.prompt-chips button').forEach(button => {
+    button.addEventListener('click', () => {
+      sendChat(button.textContent);
+    });
+  });
+
+} else {
+  console.error(
+    '找不到聊天室必要元素，請確認 HTML 中有 #chatForm、#chatInput、#chatMessages。'
+  );
+}
+
+/* END OF S.H.I.E.L.D. MISSION CENTER */
